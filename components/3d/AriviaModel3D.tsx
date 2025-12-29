@@ -1,28 +1,41 @@
 'use client'
 
-import { useRef, useEffect } from 'react'
+import { useRef, useEffect, useState } from 'react'
 import { useFrame, useThree } from '@react-three/fiber'
 import { useGLTF } from '@react-three/drei'
 import * as THREE from 'three'
 import { gsap } from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
-import { RevealPlane } from './RevealPlane'
 
 gsap.registerPlugin(ScrollTrigger)
 
 export function AriviaModel3D() {
   const groupRef = useRef<THREE.Group>(null)
   const { scene } = useGLTF('/models/Arivia.glb')
+  const [isMobile, setIsMobile] = useState(false)
+  
+  useEffect(() => {
+    // Detectar si es móvil
+    const checkMobile = () => {
+      setIsMobile(window.innerWidth < 768)
+    }
+    
+    checkMobile()
+    window.addEventListener('resize', checkMobile)
+    
+    return () => window.removeEventListener('resize', checkMobile)
+  }, [])
   
   useEffect(() => {
     if (!groupRef.current) return
 
-    // Modelo fijo en el centro, más cerca del frente
-    groupRef.current.scale.set(2, 2, 2)
+    // Escala responsiva: más pequeño en móviles
+    const scale = isMobile ? 1.2 : 2
+    groupRef.current.scale.set(scale, scale, scale)
     groupRef.current.position.set(0, 0, 0)
     // Rotación inicial para mejor vista
     groupRef.current.rotation.y = Math.PI * 0.25
-  }, [])
+  }, [isMobile])
 
   return (
     <group ref={groupRef}>
@@ -34,14 +47,28 @@ export function AriviaModel3D() {
 export function AriviaScene() {
   const { camera } = useThree()
   const cameraPositionRef = useRef({ angle: 0, height: 0 })
+  const [isMobile, setIsMobile] = useState(false)
 
   useEffect(() => {
-    // Configurar cámara inicial - más cerca del modelo
-    camera.position.set(0, 2, 6)
+    // Detectar si es móvil
+    const checkMobile = () => {
+      setIsMobile(window.innerWidth < 768)
+    }
+    
+    checkMobile()
+    window.addEventListener('resize', checkMobile)
+    
+    return () => window.removeEventListener('resize', checkMobile)
+  }, [])
+
+  useEffect(() => {
+    // Configurar cámara inicial - más lejos en móviles
+    const initialZ = isMobile ? 8 : 6
+    camera.position.set(0, 2, initialZ)
     camera.lookAt(0, 0, 0)
 
-    // Radio de la órbita de la cámara (escalera de caracol)
-    const radius = 6
+    // Radio de la órbita de la cámara (escalera de caracol) - mayor en móviles
+    const radius = isMobile ? 8 : 6
     const heightRange = 4 // Rango de altura (arriba/abajo)
     
     // Definir 5 posiciones clave (caras del modelo) - una por cada InfoCard
@@ -53,11 +80,11 @@ export function AriviaScene() {
       { angle: Math.PI * 2, height: 1 },          // Vuelta al frente (arriba)
     ]
 
-    // Animación de cámara con snap entre caras - EMPIEZA DESPUÉS DE LA REVELACIÓN
+    // Animación de cámara con snap entre caras
     const tl = gsap.timeline({
       scrollTrigger: {
         trigger: '#scroll-container',
-        start: 'top -35%', // Empieza después de que el plano se haya revelado completamente
+        start: 'top top',
         end: 'bottom bottom',
         scrub: 1,
         snap: {
@@ -112,9 +139,8 @@ export function AriviaScene() {
   return (
     <>
       <AriviaModel3D />
-      <RevealPlane />
       
-      {/* Iluminación optimizada para plano y modelo */}
+      {/* Iluminación optimizada para el modelo */}
       <ambientLight intensity={1.2} />
       <directionalLight position={[5, 8, 5]} intensity={1.2} />
       <directionalLight position={[-5, -5, -5]} intensity={0.4} />

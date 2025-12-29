@@ -1,18 +1,22 @@
 import Image from "next/image";
 import { HeroCanvas } from "@/components/3d/HeroCanvas";
 import { InfoCard } from "@/components/ui/InfoCard";
+import { CSSCylinder } from "@/components/ui/CSSCylinder";
 
 export default function Home() {
   return (
     <div className="relative bg-[#f5fff3]">
       {/* Canvas 3D fijo en el fondo */}
       <HeroCanvas />
+      
+      {/* Cilindro CSS */}
+      <CSSCylinder />
 
       {/* Contenedor de scroll con secciones */}
-      <div id="scroll-container" className="relative" style={{ height: '800vh' }}>
+      <div id="scroll-container" className="relative h-[600vh] md:h-[800vh] z-30">
         
         {/* Hero inicial - Trigger para revelación */}
-        <section id="reveal-trigger" className="relative h-screen flex flex-col items-center justify-center px-4 md:px-6 pointer-events-none">
+        <section id="reveal-trigger" className="relative h-screen flex flex-col items-center justify-center px-4 md:px-6 pointer-events-none z-30">
           {/* Logo Arivia con efecto invertido para fondo claro */}
           <div className="mb-12 md:mb-16 animate-fade-in relative">
             <div className="absolute inset-0 bg-[#1e3052] rounded-3xl blur-3xl opacity-30 scale-110"></div>
@@ -52,7 +56,7 @@ export default function Home() {
         </section>
 
         {/* Espacio para la revelación del plano y transición */}
-        <div className="h-[150vh]"></div>
+        <div className="h-[50vh] md:h-[150vh]"></div>
 
         {/* Escalón 1 - Hardware */}
         <InfoCard
