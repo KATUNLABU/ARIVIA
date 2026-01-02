@@ -1,10 +1,10 @@
 @import "tailwindcss";
 
 :root {
-  /* Paleta minimalista invertida - Fondo claro */
+  /* Paleta para fondo negro */
   --color-primary: #1e3052;    /* Azul Marino - Textos y detalles */
   --color-accent: #d7df23;     /* Amarillo Lima - Acentos */
-  --color-background: #f5fff3; /* Blanco Humo - Fondo principal */
+  --color-background: #000000; /* Negro - Fondo principal */
 }
 
 @theme inline {
@@ -20,7 +20,7 @@
 
 body {
   background: var(--color-background);
-  color: var(--color-primary);
+  color: #ffffff;
   font-family: var(--font-sans), system-ui, sans-serif;
   overflow-x: hidden;
   -webkit-font-smoothing: antialiased;

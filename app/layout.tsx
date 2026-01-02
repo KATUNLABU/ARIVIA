@@ -15,9 +15,23 @@ const poppins = Poppins({
 });
 
 export const metadata: Metadata = {
-  title: "Arivia by Katun - La Nueva Era de Impresión",
-  description: "Tecnología de impresión avanzada con KDFM integrado para la gestión inteligente de tu flota.",
-  keywords: "Arivia, Katun, impresión, KDFM, gestión de flota, tecnología",
+  title: "Katun Arivia | Impresoras Multifuncionales A3 - La Nueva Era de Impresión Rentable",
+  description: "Impresoras multifuncionales A3 con tecnología LED avanzada. Mejor TCO del mercado, 3 años de garantía, KDFM incluido. 11 modelos para empresas. Soluciones de impresión rentables y confiables.",
+  keywords: "impresoras multifuncionales A3, Katun Arivia, soluciones de impresión empresas, tecnología LED, bajo TCO impresión, impresoras rentables negocios, KDFM, impresión banners etiquetas, resolución 1200x2400 dpi, distribuidor impresoras A3",
+  openGraph: {
+    title: "Katun Arivia - Impresoras Multifuncionales Rentables",
+    description: "No estamos reinventando la industria, solo la hacemos más rentable, confiable y accesible para tu negocio.",
+    type: "website",
+    locale: "es_ES",
+  },
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+    },
+  },
 };
 
 export default function RootLayout({
