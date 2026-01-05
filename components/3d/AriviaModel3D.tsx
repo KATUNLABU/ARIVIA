@@ -48,6 +48,9 @@ export function AriviaScene() {
   const { camera } = useThree()
   const cameraPositionRef = useRef({ angle: 0, height: 0 })
   const [isMobile, setIsMobile] = useState(false)
+  const [mousePosition, setMousePosition] = useState({ x: 0, y: 0 })
+  const mouseLightRef = useRef<THREE.PointLight>(null)
+  const spotLightRef = useRef<THREE.SpotLight>(null)
 
   useEffect(() => {
     // Detectar si es móvil
@@ -62,13 +65,25 @@ export function AriviaScene() {
   }, [])
 
   useEffect(() => {
-    // Configurar cámara inicial - más lejos en móviles
-    const initialZ = isMobile ? 8 : 6
-    camera.position.set(0, 2, initialZ)
+    // Rastrear posición del mouse
+    const handleMouseMove = (event: MouseEvent) => {
+      const x = (event.clientX / window.innerWidth) * 2 - 1
+      const y = -(event.clientY / window.innerHeight) * 2 + 1
+      setMousePosition({ x, y })
+    }
+
+    window.addEventListener('mousemove', handleMouseMove)
+    return () => window.removeEventListener('mousemove', handleMouseMove)
+  }, [])
+
+  useEffect(() => {
+    // Configurar cámara inicial - más lejos en móviles, desplazada a la izquierda
+    const initialZ = isMobile ? 10 : 8
+    camera.position.set(-3, 2, initialZ)
     camera.lookAt(0, 0, 0)
 
     // Radio de la órbita de la cámara (escalera de caracol) - mayor en móviles
-    const radius = isMobile ? 8 : 6
+    const radius = isMobile ? 10 : 8
     const heightRange = 4 // Rango de altura (arriba/abajo)
     
     // Definir 5 posiciones clave (caras del modelo) - una por cada InfoCard
@@ -114,8 +129,8 @@ export function AriviaScene() {
           cameraPositionRef.current.angle = angle
           cameraPositionRef.current.height = height
           
-          // Actualizar posición de la cámara en órbita
-          camera.position.x = Math.cos(angle) * radius
+          // Actualizar posición de la cámara en órbita (desplazada a la izquierda)
+          camera.position.x = Math.cos(angle) * radius - 3
           camera.position.z = Math.sin(angle) * radius
           camera.position.y = 2 + height
           
@@ -129,11 +144,33 @@ export function AriviaScene() {
       tl.kill()
       ScrollTrigger.getAll().forEach(trigger => trigger.kill())
     }
-  }, [camera])
+  }, [camera, isMobile])
 
   // Rotación suave continua cuando no hay interacción
   useFrame(() => {
     camera.lookAt(0, 0, 0)
+    
+    // Actualizar posición del spotlight para que siga la cámara
+    if (spotLightRef.current) {
+      const direction = new THREE.Vector3()
+      camera.getWorldDirection(direction)
+      
+      // Colocar el spotlight ligeramente adelante y arriba de la cámara
+      const offset = direction.multiplyScalar(3)
+      const position = camera.position.clone().add(offset)
+      position.y += 2 // Elevar el spotlight más arriba
+      
+      spotLightRef.current.position.copy(position)
+      spotLightRef.current.target.position.set(0, 0, 0)
+      spotLightRef.current.target.updateMatrixWorld()
+    }
+    
+    // Actualizar posición de la luz del mouse
+    if (mouseLightRef.current) {
+      mouseLightRef.current.position.x = mousePosition.x * 5
+      mouseLightRef.current.position.y = mousePosition.y * 5
+      mouseLightRef.current.position.z = 5
+    }
   })
 
   return (
@@ -141,10 +178,29 @@ export function AriviaScene() {
       <AriviaModel3D />
       
       {/* Iluminación optimizada para el modelo */}
-      <ambientLight intensity={1.2} />
-      <directionalLight position={[5, 8, 5]} intensity={1.2} />
-      <directionalLight position={[-5, -5, -5]} intensity={0.4} />
-      <directionalLight position={[0, 5, 10]} intensity={0.8} />
+      <ambientLight intensity={0.3} />
+      <directionalLight position={[5, 8, 5]} intensity={0.3} />
+      <directionalLight position={[-5, -5, -5]} intensity={0.2} />
+      
+      {/* Spotlight que sigue la cámara */}
+      <spotLight
+        ref={spotLightRef}
+        angle={1.0}
+        penumbra={0.4}
+        intensity={25}
+        castShadow
+        decay={1.5}
+        color="#effff2ff"
+      />
+      
+      {/* Luz que sigue el mouse para análisis */}
+      <pointLight
+        ref={mouseLightRef}
+        intensity={5}
+        distance={10}
+        decay={2}
+        color="#ffffff"
+      />
     </>
   )
 }
